@@ -34,6 +34,10 @@ struct CaptureChoicesView: View {
     var body: some View {
         Section("取り込む音声") {
             Toggle("マイク（本人）", isOn: Binding(get: { controller.selection.microphone }, set: { controller.setMicrophone($0) }))
+            Toggle("マイクのエコー除去（ボイス処理）", isOn: Binding(get: { controller.preferences.microphoneEchoCancellation }, set: { controller.setMicrophoneEchoCancellation($0) }))
+                .disabled(!controller.selection.microphone)
+            Text("スピーカーで聞くとき、相手の声がマイクに回り込むのを抑えます。ただし、オンにすると、Chrome などの会議アプリに、あなたの声が小さく届くことがあります。ヘッドホンを使うなら、オフのままにしてください。")
+                .font(.caption).foregroundStyle(.secondary)
             Picker("システム音声（相手）", selection: Binding(get: { controller.selection.system }, set: { controller.setSystem($0) })) {
                 Text("オフ").tag(SystemSource.off)
                 Text("全体（Mac から出ている音すべて）").tag(SystemSource.all)

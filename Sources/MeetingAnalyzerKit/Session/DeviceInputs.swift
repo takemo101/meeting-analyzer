@@ -2,11 +2,11 @@ import AVFoundation
 import Foundation
 
 extension LiveInputs {
-    /// 実機の入力。本人＝マイク（ボイス処理）、相手＝`system` で選んだシステム音声。どちらも、オンデバイスで認識する。
+    /// 実機の入力。本人＝マイク（`microphoneEchoCancellation` のときだけ、ボイス処理）、相手＝`system` で選んだシステム音声。どちらも、オンデバイスで認識する。
     /// `transcription`：Mac 標準（`SpeechTranscriber`。既定）か、ダウンロードしたモデル（SPEC §3.12）。
     /// 言語が使えない（Mac 標準）・モデルが取得されていない（ダウンロード式）ときは、取り込みを始める前に、`TranscriptionError` を投げる。
     /// `recorder`：声による話者の分離（SPEC §3.14）を選んだときだけ。システム音声を、メモリ上だけに持つ（認識へ渡す音は、そのまま）。
-    public static func device(system: SystemSource, locale: Locale, transcription: TranscriptionChoice = .apple, models: ModelStore? = nil, recorder: VoiceAudioRecorder? = nil) -> LiveInputs {
+    public static func device(system: SystemSource, locale: Locale, transcription: TranscriptionChoice = .apple, models: ModelStore? = nil, recorder: VoiceAudioRecorder? = nil, microphoneEchoCancellation: Bool = false) -> LiveInputs {
         // ダウンロード式のモデルは、会議 1 つにつき 1 回だけ開き、マイクと相手の流れで共有する（会議が終わると、解放する）。
         let shared = SharedLocalTranscriber()
         return LiveInputs { speaker in
@@ -25,7 +25,7 @@ extension LiveInputs {
             }
             switch speaker {
             case .you:
-                let microphone = MicrophoneCapture()
+                let microphone = MicrophoneCapture(echoCancellation: microphoneEchoCancellation)
                 let buffers = try await microphone.start()
                 return LiveInputStream(updates: try await updates(buffers), stop: { microphone.stop() })
             case .others:
