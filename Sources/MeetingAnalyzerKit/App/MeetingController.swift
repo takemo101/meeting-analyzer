@@ -238,6 +238,11 @@ final class MeetingController {
         mutateWhenIdle { $0.microphone = enabled }
     }
 
+    /// マイクのボイス処理（エコー除去）を、オン・オフする。会議の実行中は、変えられない。
+    func setMicrophoneEchoCancellation(_ enabled: Bool) {
+        mutateWhenIdle { $0.microphoneEchoCancellation = enabled }
+    }
+
     func setScreen(_ selection: ScreenSelection) {
         mutateWhenIdle { $0.screen = selection }
     }
@@ -523,7 +528,7 @@ final class MeetingController {
         let session = LiveSession(
             title: MeetingTitleRule.normalize(meetingTitle) ?? Self.sessionTitle(selection: selection),
             speakers: selection.speakers,
-            inputs: .device(system: selection.system, locale: Locale(identifier: CommandParser.defaultLocale), transcription: transcription, models: modelStore, recorder: recorder),
+            inputs: .device(system: selection.system, locale: Locale(identifier: CommandParser.defaultLocale), transcription: transcription, models: modelStore, recorder: recorder, microphoneEchoCancellation: preferences.microphoneEchoCancellation),
             sink: hub,
             store: SessionStore(root: dataDirectory),
             options: LiveSessionOptions(

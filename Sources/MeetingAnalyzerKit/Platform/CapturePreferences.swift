@@ -4,6 +4,8 @@ import Foundation
 /// アプリの設定（`UserDefaults`）に、型ごとに 1 つのキーで保存する。**読むときに、一度だけ検査して型にする**（壊れた値・知らない値は、その項目だけ既定に戻す）。
 public struct CapturePreferences: Sendable, Equatable {
     public var microphone = true
+    /// マイクに、ボイス処理（エコー除去）をかける（SPEC §3.3）。既定はオフ。オンにすると、会議アプリ（Chrome など）に届く、あなたの声が小さくなることがある（利用者の報告）。スピーカーで聞くときの回り込みを抑えたいときだけ、オンにする。
+    public var microphoneEchoCancellation = false
     public var system = SystemSource.off
     public var screen = ScreenSelection.off
     public var batchMode = BatchMode.utterance
@@ -47,11 +49,12 @@ public struct CapturePreferences: Sendable, Equatable {
         if names.isEmpty { absentActors[path] = nil } else { absentActors[path] = names.sorted() }
     }
 
-    static let keys = (microphone: "capture.microphone", system: "capture.system", screen: "capture.screen", batchMode: "capture.batchMode", presetID: "capture.presetID", transcription: "capture.transcription", actorFile: "capture.actorFile", decisionModel: "capture.decisionModel", actorFiles: "capture.actorFiles", absentActors: "capture.absentActors", voiceSeparation: "capture.voiceSeparation", voiceprints: "capture.voiceprints", voiceSpeakerCount: "capture.voiceSpeakerCount", saveOthersAudio: "capture.saveOthersAudio", voiceClusterThreshold: "capture.voiceClusterThreshold", voiceMinSegmentSeconds: "capture.voiceMinSegmentSeconds")
+    static let keys = (microphone: "capture.microphone", microphoneEchoCancellation: "capture.microphoneEchoCancellation", system: "capture.system", screen: "capture.screen", batchMode: "capture.batchMode", presetID: "capture.presetID", transcription: "capture.transcription", actorFile: "capture.actorFile", decisionModel: "capture.decisionModel", actorFiles: "capture.actorFiles", absentActors: "capture.absentActors", voiceSeparation: "capture.voiceSeparation", voiceprints: "capture.voiceprints", voiceSpeakerCount: "capture.voiceSpeakerCount", saveOthersAudio: "capture.saveOthersAudio", voiceClusterThreshold: "capture.voiceClusterThreshold", voiceMinSegmentSeconds: "capture.voiceMinSegmentSeconds")
 
     public static func load(_ defaults: UserDefaults = .standard) -> CapturePreferences {
         var result = CapturePreferences()
         if defaults.object(forKey: keys.microphone) != nil { result.microphone = defaults.bool(forKey: keys.microphone) }
+        if defaults.object(forKey: keys.microphoneEchoCancellation) != nil { result.microphoneEchoCancellation = defaults.bool(forKey: keys.microphoneEchoCancellation) }
         if let stored = defaults.dictionary(forKey: keys.system) as? [String: String] {
             switch stored["kind"] {
             case "off": result.system = .off
@@ -96,6 +99,7 @@ public struct CapturePreferences: Sendable, Equatable {
 
     public func save(_ defaults: UserDefaults = .standard) {
         defaults.set(microphone, forKey: Self.keys.microphone)
+        defaults.set(microphoneEchoCancellation, forKey: Self.keys.microphoneEchoCancellation)
         switch system {
         case .off: defaults.set(["kind": "off"], forKey: Self.keys.system)
         case .all: defaults.set(["kind": "all"], forKey: Self.keys.system)
